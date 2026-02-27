@@ -20,24 +20,20 @@
 
 ## 2 Quickstart
 
-- ***Instruction***: Build the Docker container.
+- ***Instruction***: You MUST use a Linux console (WSL Ubuntu on Windows, native Linux, or macOS terminal). Command Prompt or PowerShell are not supported for this workflow.
 - ***Visuals***: None
 - ***File References***:
-    - See [Dockerfile](./Dockerfile) for the multi-stage build setup.
+    - Execute [run_project.sh](./run_project.sh) to build and verify.
     - Check [docker-ops.md](.agent/workflows/docker-ops.md) for full Docker guidelines.
 
 ```bash
-DOCKER_BUILDKIT=1 docker build -t antigravity-geo-ml .
+./run_project.sh
 ```
 
-- ***Instruction***: Run the CLI inside the container with GPU support.
+- ***Instruction***: Run CLI commands using Docker Compose.
 
 ```bash
-docker run --rm -it \
-    --gpus all \
-    -v $(pwd)/data:/app/data \
-    -v $(pwd)/models:/app/models \
-    antigravity-geo-ml --help
+docker compose run --rm cli process data/in.tif data/out.tif
 ```
 
 [←Index](#index)

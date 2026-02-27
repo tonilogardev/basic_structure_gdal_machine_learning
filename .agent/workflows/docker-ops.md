@@ -12,27 +12,24 @@ description: Manage Docker operations securely and efficiently, specifically han
 ---
 
 ## 1 Build Process
-- ***Instruction***: Always use BuildKit to optimize caching for the multi-stage build.
+- ***Instruction***: Always use BuildKit to optimize caching. Use `docker compose` to manage the build process.
 - ***Visuals***: None
 - ***File References***: 
-    - Verify [Dockerfile](../Dockerfile)
+    - Verify [docker-compose.yml](../docker-compose.yml)
 
 ```bash
-DOCKER_BUILDKIT=1 docker build -t antigravity-geo-ml .
+DOCKER_BUILDKIT=1 docker compose build
 ```
 [←Index](#index)
 
 ## 2 Running the Container
-- ***Instruction***: Always pass the `--gpus all` flag for PyTorch, and mount the `data/` and `models/` directories.
+- ***Instruction***: Always execute commands using `docker compose run --rm cli`.
 - ***Visuals***: None
-- ***File References***: None
+- ***File References***:
+    - Use [run_project.sh](../run_project.sh) for initial setup.
 
 ```bash
-docker run --rm -it \
-    --gpus all \
-    -v $(pwd)/data:/app/data \
-    -v $(pwd)/models:/app/models \
-    antigravity-geo-ml --help
+docker compose run --rm cli --help
 ```
 [←Index](#index)
 
