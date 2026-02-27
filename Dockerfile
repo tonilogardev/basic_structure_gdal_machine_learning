@@ -1,49 +1,53 @@
 # STAGE 1: Builder (Compilación de GDAL y Dependencias)
 FROM nvidia/cuda:12.3.1-devel-ubuntu22.04 AS builder
 
-# Instalar dependencias de compilación
+# Configurar variables para no interactivo
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Instalar dependencias de compilación completas para GDAL y Python
 RUN apt-get update && apt-get install -y \
     build-essential \
     cmake \
     libgdal-dev \
     python3-dev \
     python3-pip \
+    python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
-# Crear entorno virtual y preparar GDAL
-RUN pip3 install --no-cache-dir --prefix=/install GDAL==$(gdal-config --version)
+# Configurar variables de entorno críticas para la compilación de Rasterio/GDAL
+ENV CPLUS_INCLUDE_PATH=/usr/include/gdal
+ENV C_INCLUDE_PATH=/usr/include/gdal
+
+# Crear entorno virtual estándar en /opt/venv
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Actualizar herramientas de compilación base de Python
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
+# Construir todo el entorno de Python en el venv usando las wheels oficiales
+RUN pip install --no-cache-dir torch torchvision torchaudio typer geopandas torchgeo rasterio
 
 # STAGE 2: Runtime (Imagen Final Ligera)
 FROM nvidia/cuda:12.3.1-runtime-ubuntu22.04
 
-# Instalar solo las librerías de sistema necesarias (binarios)
+# Instalar solo las librerías de sistema mínimas requeridas por las wheels
+ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
-    libgdal30 \
     python3 \
-    python3-pip \
+    python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
-# Copiar las librerías instaladas del Stage 1 (sin los compiladores)
-COPY --from=builder /install /usr/local
+# Copiar el entorno virtual del Stage 1
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
-# Configurar variables de entorno críticas
-ENV GDAL_DATA=/usr/share/gdal
-ENV PROJ_LIB=/usr/share/proj
+# Configurar variables de entorno puramente de Python
 ENV PYTHONUNBUFFERED=1
-
-# Instalar el stack de Deep Learning y GIS Python
-# Usamos versiones específicas para evitar el "Environment Drift"
-RUN pip3 install --no-cache-dir \
-    torch \
-    torchvision \
-    torchaudio \
-    rasterio \
-    torchgeo \
-    typer \
-    geopandas
+ENV PYTHONPATH=/app
 
 WORKDIR /app
 COPY . .
 
-# Comando por defecto (nuestro CLI)
-ENTRYPOINT ["python3", "src/main.py"]
+# Comando por defecto definido en docker-compose
+CMD ["python3", "src/main.py"]
