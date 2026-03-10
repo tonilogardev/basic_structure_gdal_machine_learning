@@ -26,7 +26,7 @@ Este repositorio ofrece dos ramas con estrategias de entorno diferentes:
 
 | Rama | Entorno | Uso recomendado |
 |------|---------|-----------------|
-| `structure_basic_project` | **Docker** (NVIDIA CUDA + WSL/Linux) | Producción, CI/CD, entornos con acceso a Docker |
+| `structure_basic_project_docker` | **Docker** (NVIDIA CUDA + WSL/Linux) | Producción, CI/CD, entornos con acceso a Docker |
 | `structure_basic_project_miniforge_without_docker` | **Miniforge/Conda** (Windows nativo) | Entornos corporativos restringidos, sin permisos de admin |
 
 > **Rama actual: `structure_basic_project_miniforge_without_docker`**

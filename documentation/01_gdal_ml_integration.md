@@ -7,7 +7,7 @@ Este proyecto base (Boilerplate) resuelve el conflicto histórico de dependencia
 
 > **Rama actual: `structure_basic_project_miniforge_without_docker`**
 > Esta rama utiliza exclusivamente **Miniforge/Conda** como entorno de ejecución.
-> Para la versión basada en Docker, consulta la rama `structure_basic_project`.
+> Para la versión basada en Docker, consulta la rama `structure_basic_project_docker`.
 
 1.  **Aislamiento Conda**: Entorno virtual gestionado por Miniforge con canal `conda-forge` y prioridad estricta.
 2.  **Paquetes Precompilados**: Instalación de `rasterio`, `torch`, `torchgeo` y `geopandas` como binarios precompilados de `conda-forge`, evitando compilación manual de GDAL.
