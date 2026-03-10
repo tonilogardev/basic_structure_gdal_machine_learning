@@ -4,11 +4,11 @@ Architecture Goal: Build a robust, memory-efficient Python CLI for satellite ima
 
 Constraints for the AI:
 
-No ABI Conflict: Use a multi-stage Docker build to isolate GDAL (C++) from PyTorch (Python/CUDA).
+No ABI Conflict: Use a Miniforge/Conda isolated environment (conda-forge, strict channel priority) to ensure GDAL (C++) and PyTorch (Python/CUDA) coexist without DLL conflicts.
 
 Memory First: Strictly use "Windowed Reading" via rasterio.windows. Never load full satellite rasters into RAM.
 
-Modern Python: Use Typer for CLI, Poetry for dependencies, and TorchGeo for geospatial data-loading.
+Modern Python: Use Typer for CLI, Conda for dependencies, and TorchGeo for geospatial data-loading.
 
 No Fluff: Responses must be direct, structured, and strategic.
 
