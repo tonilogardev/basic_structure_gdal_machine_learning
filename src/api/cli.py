@@ -81,31 +81,5 @@ def export(
     """
     typer.echo(f"Exporting model {model_path} to {output_path}")
 
-@app.command()
-def register(
-    ref_vrt: Path = typer.Argument(..., help="Path to georeferenced VRT (Sentinel-2)"),
-    sens_vrt: Path = typer.Argument(..., help="Path to non-georeferenced VRT"),
-    output: Path = typer.Option("points.txt", "--output", "-o", help="Path to output points file"),
-    flip_vertical: bool = typer.Option(True, "--flip/--no-flip", help="Whether to flip the sensed image vertically"),
-    max_points: int = typer.Option(18, "--max-points", "-n", help="Maximum number of points to detect")
-):
-    """
-    Detect coincident zones (Tie Points) between two VRTs.
-    Generates a GCP-style text file.
-    """
-    from src.data.registration import ImageRegistration
-    
-    typer.echo(f"Detecting tie points: {ref_vrt} <-> {sens_vrt}")
-    reg = ImageRegistration(str(ref_vrt), str(sens_vrt))
-    
-    points = reg.find_tie_points(flip_sens=flip_vertical, max_points=max_points)
-    
-    if not points:
-        typer.echo("Error: No tie points detected. Check if images overlap or have similar features.")
-        raise typer.Exit(code=1)
-        
-    reg.save_gcp_file(points, str(output))
-    typer.echo(f"Success! Detected {len(points)} points. Saved to {output}")
-
 if __name__ == "__main__":
     app()
